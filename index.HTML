@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>اختبار تفاعلي - تركيب الذرة</title>
+  <style>
+    :root{
+      --bg:#071029;
+      --card:#071727;
+      --accent:#7dd3fc;
+      --accent2:#fbcfe8;
+      --text:#e6eef8;
+      --muted:#9aa8bb;
+      --success:#34d399;
+      --danger:#fb7185;
+    }
+    html,body{height:100%;margin:0;font-family:Tahoma,Arial,Helvetica,sans-serif;background:linear-gradient(180deg,var(--bg),#041226);color:var(--text)}
+    .container{max-width:980px;margin:18px auto;padding:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+    h1,h2{margin:6px 0}
+    .center{text-align:center}
+    .chem-scene{height:200px;position:relative;overflow:hidden;border-radius:12px;margin-bottom:12px;background:
+      radial-gradient(ellipse at 20% 30%, rgba(125,211,252,0.06), transparent 10%),
+      radial-gradient(ellipse at 80% 70%, rgba(251,207,232,0.03), transparent 10%) ;
+      display:flex;align-items:center;justify-content:center;}
+    .molecule{width:160px;height:160px;position:relative}
+    .nucleus{width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#7dd3fc,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:800;color:#012}
+    .orbit{position:absolute;border-radius:50%;border:1px dashed rgba(255,255,255,0.06)}
+    .atom{width:18px;height:18px;border-radius:50%;position:absolute;transform:translate(-50%,-50%);box-shadow:0 6px 14px rgba(0,0,0,0.6)}
+    .meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    input,select{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)}
+    button{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;padding:10px 14px;border-radius:10px;color:#022;cursor:pointer;font-weight:700}
+    .question-card{margin-top:12px;padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00))}
+    .answers{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .answer{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;background:rgba(255,255,255,0.01)}
+    .answer:hover{transform:translateY(-3px)}
+    .timer{font-weight:900}
+    .hidden{display:none}
+    .status{margin-top:10px}
+    .progress-bar{height:12px;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--success));width:0%}
+    .report{direction:rtl;text-align:right}
+    footer{margin-top:12px;color:var(--muted);font-size:13px;text-align:center}
+    @media(max-width:640px){ .chem-scene{height:140px} .molecule{transform:scale(0.8)}}
+  </style>
+</head>
+<body>
+  <div class="container card" id="app">
+    <!-- welcome -->
+    <div id="welcome">
+      <div class="center">
+        <h1>اختبار: تركيب الذرة — 45 سؤال</h1>
+        <p class="muted">صفحة تفاعلية — دقيقة واحدة لكل سؤال — أصوات وتنبيهات</p>
+      </div>
+
+      <div class="chem-scene" aria-hidden="true">
+        <div class="molecule" id="molecule">
+          <div class="nucleus" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">نواة</div>
+          <div class="orbit" style="width:120px;height:120px;left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+          <div class="orbit" style="width:80px;height:80px;left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+          <div class="atom" style="left:50%;top:10%;background:rgba(125,211,252,0.9)"></div>
+          <div class="atom" style="left:85%;top:50%;background:rgba(124,58,237,0.9)"></div>
+          <div class="atom" style="left:50%;top:90%;background:rgba(251,207,232,0.9)"></div>
+        </div>
+      </div>
+
+      <div class="card" style="background:transparent">
+        <div class="meta" style="align-items:center">
+          <div>
+            <label>اسم الطالب: </label>
+            <input id="studentName" placeholder="اكتب اسمك هنا" />
+          </div>
+          <div>
+            <label>الشعبة: </label>
+            <select id="groupSelect">
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option>
+            </select>
+          </div>
+          <div>
+            <label>عرض: </label>
+            <select id="listView">
+              <option>أعضاء المجموعة</option><option>قائمة العقول & شكر خاص</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="infoBox" style="margin-top:12px">
+          <div id="members">
+            <h3>أعضاء المجموعة</h3>
+            <ul>
+              <li>عبدالله الدوسري</li>
+              <li>سلطان السبيعي</li>
+              <li>عادل الحربي</li>
+              <li>عمر الحبابي</li>
+              <li>راشد المري</li>
+              <li>عبدالرحمن الشمرني</li>
+            </ul>
+          </div>
+          <div id="profBox" class="hidden">
+            <h3>قائمة العقول</h3>
+            <p>البروفيسور والقائد: <strong>عبدالرحمن السبيعي</strong></p>
+            <p><strong>شكر خاص:</strong> الأستاذ عبدالله حمدي</p>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <h3>مقطع شرح: تركيب الذرة (موجز)</h3>
+          <p style="color:var(--muted)">الذرة تتكون من نواة صغيرة موجبة الشحنة تحتوي البروتونات والنيوترونات، وإلكترونات سالبة تدور حول النواة في مستويات طاقة. العدد الذري يساوي عدد البروتونات، والعدد الكتلي يساوي مجموع البروتونات والنيوترونات.</p>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button id="startBtn">ابدأ الاختبار</button>
+          <button id="restartWelcome" class="hidden">عودة للشاشة الأولى</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- quiz area -->
+    <div id="quizArea" class="hidden">
+      <div class="meta" style="align-items:center;margin-bottom:8px">
+        <div><strong id="qIndex">السؤال 1 / 45</strong></div>
+        <div class="timer" id="timer">00:60</div>
+      </div>
+
+      <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="question-card" id="questionCard">
+        <h2 id="questionText">نص السؤال</h2>
+        <div class="answers" id="answersList"></div>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+        <button id="nextBtn" class="hidden">التالي</button>
+        <button id="endBtn" class="hidden">إنهاء الاختبار</button>
+      </div>
+    </div>
+
+    <!-- report -->
+    <div id="reportArea" class="hidden card">
+      <h2>تقرير التقدم</h2>
+      <div class="report" id="reportContent"></div>
+      <div style="margin-top:12px">
+        <button id="downloadReport">حفظ التقرير كملف نصي</button>
+        <button id="restart">أعد الاختبار</button>
+      </div>
+    </div>
+
+    <footer>انسخ هذا الملف باسم <strong>quiz.html</strong> وافتحه محلياً.</footer>
+  </div>
+
+  <script>
+    // --- أسئلة مُستخرجة من الملف (45 سؤال) ---
+    // مصدر الأسئلة: ملف المشروع (مشروع الكيمياء.docx). :contentReference[oaicite:1]{index=1}
+    const QUESTIONS = [
+      {"question":"من أول من قال إن المادة مكوّنة من ذرات صغيرة غير قابلة للانقسام؟","choices":["أرسطو","ديموقريطس","دالتون","بور"],"answer":1},
+      {"question":"العالم الذي اعتقد أن المادة تتكون من أربع عناصر أساسية هو:","choices":["أرسطو","طومسون","دالتون","رذرفورد"],"answer":0},
+      {"question":"أي عالم وضع النظرية الذرية الحديثة؟","choices":["دالتون","رذرفورد","بور","طومسون"],"answer":0},
+      {"question":"ينص قانون النسب الثابتة على أن:","choices":["العناصر تتحد بنسبة كتلية ثابتة","العناصر تتغير نسبتها حسب الظروف","النسبة تختلف مع درجة الحرارة","العناصر لا تتحد"],"answer":0},
+      {"question":"فسّر العلاقة بين مفهوم الذرة عند ديموقريطس وقانون حفظ الكتلة عند لافوازييه.","choices":["كلاهما يصف شكل الذرة فقط.","كلاهما يفسر أن المادة تتكون من أجزاء صغيرة لا تُرى.","كلاهما يوضح أن المادة لا تُفنى ولا تُستحدث.","كل ما سبق خاطئ."],"answer":2},
+
+      {"question":"أي جهاز يستخدم لرؤية الذرات بشكل مباشر؟","choices":["المجهر الضوئي","مجهر النفقي الماسح (STM)","المجهر الإلكتروني","الميكروسكوب القياسي"],"answer":1},
+      {"question":"الإلكترون اكتشفه العالم:","choices":["رذرفورد","طومسون","دالتون","بور"],"answer":1},
+      {"question":"اكتُشف الإلكترون من خلال:","choices":["تجربة رذرفورد","أنبوب أشعة المهبط","تجربة بور","المجهر الإلكتروني"],"answer":1},
+      {"question":"شحنة الإلكترون هي:","choices":["موجبة","سالبة","متعادلة","غير معروفة"],"answer":1},
+      {"question":"كتلة الإلكترون بالنسبة للبروتون تعتبر:","choices":["متساوية","أصغر بكثير","أكبر","تعادل النيوترون"],"answer":1},
+
+      {"question":"أي تجربة أثبتت أن للذرة نواة صغيرة وكثيفة؟","choices":["تجربة أشعة الكاثود","تجربة رذرفورد","تجربة بور","تجربة دالتون"],"answer":1},
+      {"question":"البروتون يحمل شحنة:","choices":["موجبة","سالبة","متعادل","أحياناً موجبة"],"answer":0},
+      {"question":"النيوترون يختلف عن البروتون بأنه:","choices":["له شحنة سالبة","متعادل","موجب","لا وجود له"],"answer":1},
+      {"question":"العدد الذري يساوي:","choices":["عدد البروتونات","عدد البروتونات + النيوترونات","عدد الإلكترونات فقط","الكتلة الذرية"],"answer":0},
+      {"question":"الجسيمات المسؤولة عن التفاعلات الكيميائية هي:","choices":["البروتونات","الإلكترونات","النيوترونات","النواة"],"answer":1},
+
+      {"question":"النواة تحتوي على:","choices":["بروتونات ونيوترونات","إلكترونات فقط","بروتون فقط","بروتون وإلكترون"],"answer":0},
+      {"question":"من العالم الذي اقترح وجود نواة صغيرة في الذرة؟","choices":["بور","رذرفورد","طومسون","دالتون"],"answer":1},
+      {"question":"وحدة قياس الكتل الذرية هي:","choices":["غرام","وحدة الكتل الذرية (amu)","مول","كيلوغرام"],"answer":1},
+      {"question":"العدد الكتلي يساوي:","choices":["عدد البروتونات","عدد البروتونات + النيوترونات","عدد الإلكترونات","نصف الكتلة"],"answer":1},
+      {"question":"أيّ مما يلي يربط بين نموذج طومسون ونموذج رذرفورد؟","choices":["كلاهما أثبت أن الذرة مصمتة.","كلاهما أوضح وجود إلكترونات في الذرة.","كلاهما أثبت أن شحنة النواة موجبة.","لا تربط بينهما علاقة."],"answer":1},
+
+      {"question":"النظائر هي ذرات للعنصر نفسه تختلف في:","choices":["عدد البروتونات","عدد النيوترونات","العدد الذري","نوع العنصر"],"answer":1},
+      {"question":"أي مما يلي يعد نظيرًا للكربون؟","choices":["¹²C","¹⁶O","²H","³He"],"answer":0},
+      {"question":"إذا كان لعنصر 11 بروتون و12 نيوترون فإن العدد الكتلي =","choices":["11","23","12","1"],"answer":1},
+      {"question":"النظائر تتشابه في:","choices":["العدد الذري","عدد النيوترونات","العدد الكتلي","الكتلة"],"answer":0},
+      {"question":"النواة المستقرة هي التي:","choices":["تحتوي على بروتونات فقط","فيها توازن بين النيوترونات والبروتونات","لا تحتوي نيوترونات","تتكون من إلكترونات"],"answer":1},
+
+      {"question":"العامل الأهم في استقرار النواة هو:","choices":["نسبة النيوترونات للبروتونات","نسبة الإلكترونات للبروتونات","نسبة الحجم للكتلة","الحرارة"],"answer":0},
+      {"question":"إذا كانت النواة غير مستقرة فإنها:","choices":["تبقى ثابتة","تتحلل إشعاعياً","تختفي","تتجمد"],"answer":1},
+      {"question":"عندما يكون للعنصر نفسه نظائر متعددة، فإن هذا يعني:","choices":["تختلف في عدد البروتونات فقط.","تتفق في العدد الذري وتختلف في عدد الكتلة.","تختلف في عدد الإلكترونات فقط.","تتباين في الشحنة فقط."],"answer":1},
+      {"question":"جسيم ألفا يتكون من:","choices":["بروتونين ونيوترونين","إلكترونين","بروتون واحد","نيوترون"],"answer":0},
+      {"question":"جسيم بيتا هو:","choices":["إلكترون","بروتون","نيوترون","ألفا"],"answer":0},
+
+      {"question":"أشعة غاما تعتبر:","choices":["طاقة إشعاعية عالية","جسيم مادي","إلكترون","نواة احتراق"],"answer":0},
+      {"question":"أي تحلل يغير العدد الذري فقط؟","choices":["تحلل بيتا","تحلل ألفا","أشعة غاما","لا شيء مما ذكر"],"answer":0},
+      {"question":"أي تحلل لا يغير العدد الكتلي؟","choices":["تحلل ألفا","تحلل بيتا","انشطار نووي","اندماج نووي"],"answer":1},
+      {"question":"من استخدامات الإشعاع النافعة:","choices":["تصوير العظام","إذابة الصخور","تكوين معادن","تسخين المواد"],"answer":0},
+      {"question":"النوى غير المستقرة تميل إلى:","choices":["الثبات","إطلاق إشعاع","زيادة الكتلة","التبخر"],"answer":1},
+
+      {"question":"وحدة قياس النشاط الإشعاعي هي:","choices":["كوري (Ci)","جول","مول","واط"],"answer":0},
+      {"question":"أي العبارات الآتية تصف العلاقة بين التحلل الإشعاعي والاستقرار النووي؟","choices":["الأيون المستقر لا يتحلل إشعاعيًا.","الأيون المستقر يصدر جسيمات بيتا دائمًا.","الأيون غير المستقر يحتوي على نواة خفيفة فقط.","لا علاقة."],"answer":0},
+      {"question":"أي مما يلي يميز الأيون المستقر؟","choices":["عدد البروتونات أكبر من الإلكترونات.","عدد النيوترونات والإلكترونات متساوي دائمًا.","مستوى الطاقة الأخير مكتمل بالإلكترونات.","الأيون المستقر يتحلل."],"answer":2},
+      {"question":"إذا فقد العنصر إلكتروناً فإنه يصبح:","choices":["أيون موجب","أيون سالب","متعادل","نظير"],"answer":0},
+      {"question":"إذا اكتسب العنصر إلكتروناً فإنه يصبح:","choices":["أيون موجب","أيون سالب","متعادل","مزدوج الشحنة"],"answer":1},
+
+      {"question":"أي نوع إشعاع له أعلى قدرة على الاختراق؟","choices":["جسيم ألفا","جسيم بيتا","أشعة غاما","أمواج صوتية"],"answer":2},
+      {"question":"إذا كانت نسبة النيوترونات للبروتونات غير متوازنة فإن النواة:","choices":["مستقرة","غير مستقرة","تختفي","تتضاعف"],"answer":1},
+      {"question":"قارن بين تفاعل كيميائي وتفاعل نووي من حيث حفظ الكتلة والشحنة.","choices":["كلاهما لا يحفظ الكتلة.","التفاعل الكيميائي يحفظ الكتلة بينما النووي قد يفقدها.","التفاعلان متماثلان.","التفاعل النووي لا يحفظ الشحنة فقط."],"answer":1},
+      {"question":"إذا كان عنصران لهما نفس عدد البروتونات ولكن يختلفان في عدد النيوترونات، فماذا يعني ذلك؟","choices":["هما عنصران مختلفان.","هما نظيران.","هما مركبان.","هما أيونات."],"answer":1},
+      {"question":"في تجربة رذرفورد، تم ملاحظة ارتداد بعض جسيمات ألفا، ماذا نستنتج من ذلك؟","choices":["الإلكترونات موزعة عشوائياً.","النواة صغيرة وموجبة الكتلة.","الذرة مصمتة تمامًا.","الذرة كبيرة الحجم."],"answer":1}
+    ];
+
+    // --- state ---
+    const TOTAL = QUESTIONS.length; // should be 45
+    let current = 0, score = 0, answered = false, timeLeft = 60, timerInterval = null;
+
+    // DOM
+    const startBtn = document.getElementById('startBtn');
+    const restartWelcome = document.getElementById('restartWelcome');
+    const welcome = document.getElementById('welcome');
+    const quizArea = document.getElementById('quizArea');
+    const questionText = document.getElementById('questionText');
+    const answersList = document.getElementById('answersList');
+    const qIndex = document.getElementById('qIndex');
+    const timerEl = document.getElementById('timer');
+    const progressFill = document.getElementById('progressFill');
+    const status = document.getElementById('status');
+    const nextBtn = document.getElementById('nextBtn');
+    const endBtn = document.getElementById('endBtn');
+    const reportArea = document.getElementById('reportArea');
+    const reportContent = document.getElementById('reportContent');
+    const downloadReport = document.getElementById('downloadReport');
+    const restart = document.getElementById('restart');
+    const members = document.getElementById('members');
+    const profBox = document.getElementById('profBox');
+    const listView = document.getElementById('listView');
+
+    // audio context
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = AudioCtx ? new AudioCtx() : null;
+    function tone(freq,dur,vol=0.06){
+      if(!ctx) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value = freq; g.gain.value = vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }
+    function playCorrect(){ tone(880,0.09,0.06); setTimeout(()=>tone(1320,0.06,0.03),100); }
+    function playWrong(){ tone(220,0.17,0.08); setTimeout(()=>tone(180,0.09,0.03),170); }
+    function playWarning(){ tone(520,0.18,0.12); }
+
+    // toggles
+    listView.addEventListener('change',()=>{
+      profBox.classList.add('hidden'); members.classList.add('hidden');
+      if(listView.value.includes('أعضاء')) members.classList.remove('hidden');
+      else profBox.classList.remove('hidden');
+    });
+
+    startBtn.addEventListener('click', startTest);
+    restartWelcome.addEventListener('click', ()=>{ reportArea.classList.add('hidden'); welcome.classList.remove('hidden'); restartWelcome.classList.add('hidden'); });
+
+    function startTest(){
+      current = 0; score = 0; answered = false;
+      welcome.classList.add('hidden'); quizArea.classList.remove('hidden'); reportArea.classList.add('hidden');
+      showQuestion();
+    }
+
+    function showQuestion(){
+      const q = QUESTIONS[current];
+      qIndex.textContent = `السؤال ${current+1} / ${TOTAL}`;
+      questionText.textContent = q.question;
+      answersList.innerHTML = '';
+      status.innerHTML = '';
+      q.choices.forEach((c,idx)=>{
+        const div = document.createElement('div');
+        div.className = 'answer';
+        div.tabIndex = 0;
+        div.dataset.idx = idx;
+        div.innerHTML = `<strong style="margin-left:8px">${String.fromCharCode(65+idx)}.</strong> <span>${c}</span>`;
+        div.addEventListener('click', ()=> selectAnswer(idx, div));
+        div.addEventListener('keydown', (e)=>{ if(e.key==='Enter') selectAnswer(idx,div); });
+        answersList.appendChild(div);
+      });
+      answered = false;
+      updateProgress();
+      resetTimer(); startTimer();
+      nextBtn.classList.add('hidden'); endBtn.classList.add('hidden');
+    }
+
+    function updateProgress(){
+      const p = Math.round((current / TOTAL) * 100);
+      progressFill.style.width = p + '%';
+    }
+
+    function resetTimer(){ clearInterval(timerInterval); timeLeft = 60; timerEl.textContent = `00:${String(timeLeft).padStart(2,'0')}`; timerEl.style.color = ''; }
+    function startTimer(){
+      timerInterval = setInterval(()=>{
+        timeLeft--; timerEl.textContent = `00:${String(timeLeft).padStart(2,'0')}`;
+        if(timeLeft <= 10) timerEl.style.color = '#fb7185';
+        if(timeLeft <= 0){ clearInterval(timerInterval); onTimeUp(); }
+      },1000);
+    }
+
+    function onTimeUp(){
+      if(answered) return;
+      answered = true; Array.from(answersList.children).forEach(a=>a.style.pointerEvents='none');
+      status.innerHTML = `<div style="color:var(--danger)">انتهى الوقت! الإجابة الصحيحة ستعرض الآن.</div>`;
+      playWrong(); revealCorrect();
+      nextBtn.classList.remove('hidden'); endBtn.classList.remove('hidden');
+    }
+
+    function selectAnswer(idx, el){
+      if(answered) return;
+      answered = true; clearInterval(timerInterval);
+      const q = QUESTIONS[current];
+      Array.from(answersList.children).forEach(a=>a.style.pointerEvents='none');
+      if(idx === q.answer){
+        score++;
+        el.style.borderColor = 'rgba(52,211,153,0.9)';
+        el.style.background = 'linear-gradient(90deg, rgba(52,211,153,0.06), rgba(255,255,255,0.01))';
+        status.innerHTML = `<div style="color:var(--success)">إجابة صحيحة!</div>`;
+        playCorrect();
+        setTimeout(()=>playWarning(),220); // تحذير/احتفال صوتي خفيف كما طلبت
+      } else {
+        el.style.borderColor = 'rgba(251,113,133,0.95)';
+        el.style.background = 'linear-gradient(90deg, rgba(251,113,133,0.04), rgba(255,255,255,0.01))';
+        status.innerHTML = `<div style="color:var(--danger)">إجابة خاطئة — الإجابة الصحيحة ستعرض الآن.</div>`;
+        playWrong();
+        revealCorrect();
+      }
+      nextBtn.classList.remove('hidden'); endBtn.classList.remove('hidden');
+    }
+
+    function revealCorrect(){
+      const q = QUESTIONS[current];
+      const nodes = answersList.children;
+      if(nodes[q.answer]){
+        nodes[q.answer].style.outline = '3px solid rgba(125,211,252,0.12)';
+        nodes[q.answer].style.borderColor = 'rgba(125,211,252,0.95)';
+      }
+    }
+
+    nextBtn.addEventListener('click', ()=>{
+      current++;
+      if(current >= TOTAL){ endQuiz(); return; }
+      showQuestion();
+    });
+
+    endBtn.addEventListener('click', endQuiz);
+
+    function endQuiz(){
+      clearInterval(timerInterval);
+      quizArea.classList.add('hidden'); reportArea.classList.remove('hidden');
+      const name = document.getElementById('studentName').value || 'غير محدد';
+      const group = document.getElementById('groupSelect').value || '-';
+      const percent = Math.round((score / TOTAL) * 100);
+      reportContent.innerHTML = `<p><strong>الطالب:</strong> ${name} — <strong>الشعبة:</strong> ${group}</p>
+        <p><strong>النتيجة:</strong> ${score} من ${TOTAL} — (${percent}%)</p>
+        <p><strong>ملاحظة:</strong> راجع الأسئلة الخاطئة وحاول مرة أخرى لتحسين الأداء.</p>`;
+      restartWelcome.classList.remove('hidden');
+    }
+
+    downloadReport.addEventListener('click', ()=>{
+      const name = document.getElementById('studentName').value || 'student';
+      const text = reportContent.innerText;
+      const blob = new Blob([text],{type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${name}_report.txt`; a.click(); URL.revokeObjectURL(url);
+    });
+
+    restart.addEventListener('click', ()=>{
+      reportArea.classList.add('hidden'); welcome.classList.remove('hidden'); restartWelcome.classList.add('hidden');
+    });
+
+    // keyboard: next with ArrowRight
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowRight' && !quizArea.classList.contains('hidden')){
+        if(!nextBtn.classList.contains('hidden')) nextBtn.click();
+      }
+    });
+
+    // small animation for molecule
+    (function animateMolecule(){
+      const mol = document.getElementById('molecule');
+      let t=0;
+      setInterval(()=>{
+        t+=0.02;
+        mol.style.transform = `rotate(${t*40}deg)`;
+      },30);
+    })();
+
+  </script>
+</body>
+</html>
